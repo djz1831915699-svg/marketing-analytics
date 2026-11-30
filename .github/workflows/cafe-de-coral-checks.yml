@@ -1,0 +1,40 @@
+name: Cafe de Coral survey checks
+
+on:
+  push:
+    paths:
+      - 'cafe-de-coral-survey/**'
+      - '.github/workflows/cafe-de-coral-checks.yml'
+  pull_request:
+    paths:
+      - 'cafe-de-coral-survey/**'
+      - '.github/workflows/cafe-de-coral-checks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: cafe-de-coral-survey
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: cafe-de-coral-survey/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build complete application
+        run: npm run build
+      - name: Check TypeScript
+        run: npx tsc --noEmit
+      - name: Verify survey APIs in isolated database
+        run: node tests/api-smoke.mjs
