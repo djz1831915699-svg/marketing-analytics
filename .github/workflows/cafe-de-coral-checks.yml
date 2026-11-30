@@ -36,5 +36,9 @@ jobs:
         run: npm run build
       - name: Check TypeScript
         run: npx tsc --noEmit
+      - name: Build independent GitHub Pages website
+        run: npm run pages:build
+      - name: Verify local saving and exports
+        run: npm run test:local
       - name: Verify survey APIs in isolated database
         run: node tests/api-smoke.mjs

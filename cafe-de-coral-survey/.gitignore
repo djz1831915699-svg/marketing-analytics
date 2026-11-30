@@ -46,3 +46,6 @@ yarn-error.log*
 
 # Local external-deployment secrets
 config-secrets.local
+
+# Intermediate static build output
+/pages-dist/
