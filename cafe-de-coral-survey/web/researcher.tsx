@@ -35,8 +35,8 @@ function Researcher() {
     } catch (e) { setError(e instanceof Error ? e.message : "答卷匯入失敗，原有資料已保留。"); }
   }
   return <div className="app-shell"><header className="site-header"><Brand homeHref={import.meta.env.BASE_URL}/><a href={import.meta.env.BASE_URL}>返回問卷 / Survey</a></header><main className="admin-shell">
-    <div className="admin-heading"><div><p className="eyebrow">SIX DEGREES · RESEARCH</p><h1>答卷整理</h1><p>匯入受訪者下載的 JSON 答卷，合併後匯出 CSV。</p></div></div>
-    <div className="local-notice"><strong>資料只保存在此瀏覽器。</strong>此頁不會讀取其他裝置的答案，也不會自動上傳資料。請保留原始 JSON 檔案。<br/>Files are processed on this device. Keep the original JSON files.</div>
+    <div className="admin-heading"><div><p className="eyebrow">SIX DEGREES · RESEARCH</p><h1>答卷整理</h1><p>完成的答卷會自動寄到 jdiaoad@connect.ust.hk。此頁可整理另外保留的 JSON 備份並匯出合併 CSV。</p></div></div>
+    <div className="local-notice"><strong>這是本機備份整理頁，不會自動讀取郵箱。</strong>正式收件請查看研究者郵箱。此頁匯入的資料只保存在此瀏覽器，請保留原始 JSON 檔案。<br/>Completed responses are emailed to the researcher. This page processes backup files on this device and does not read the inbox.</div>
     <section className="admin-box"><h2>匯入答卷 / Import responses</h2><label className="import-label">選擇一份或多份 JSON 答卷<input type="file" accept=".json,application/json" multiple onChange={e => { void importFiles(e.target.files); e.target.value = ""; }}/></label><p>會檢查 30 題答案、組別與填答模式，並按填答編號去除完全相同的重複檔案。</p>{message && <p role="status">{message}</p>}{error && <p className="error" role="alert">{error}</p>}</section>
     <div className="admin-tabs"><button className={mode === "live" ? "active" : ""} onClick={() => setMode("live")}>正式答卷 / Main</button><button className={mode === "pretest" ? "active" : ""} onClick={() => setMode("pretest")}>預試 / Pretest</button></div>
     <div className="stat-grid"><div className="stat"><span>目前模式答卷</span><strong>{selected.length}</strong></div><div className="stat"><span>全部匯入答卷</span><strong>{records.length}</strong></div><div className="stat"><span>已覆蓋實驗組別</span><strong>{new Set(selected.map(r => r.assignment.group)).size} / 8</strong></div></div>

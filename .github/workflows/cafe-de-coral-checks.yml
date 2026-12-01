@@ -40,5 +40,7 @@ jobs:
         run: npm run pages:build
       - name: Verify local saving and exports
         run: npm run test:local
+      - name: Verify email delivery and failed-send recovery
+        run: npm run test:email
       - name: Verify survey APIs in isolated database
         run: node tests/api-smoke.mjs

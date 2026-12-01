@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="referrer" content="no-referrer">
+<title>Response accepted · Six Degrees</title>
+<p>The email service accepted this submission. You may return to the survey.</p>
+<script>
+  const token = new URLSearchParams(location.search).get("submission_token");
+  if (token && parent !== window) parent.postMessage({ type: "CDC_EMAIL_ACCEPTED", token }, location.origin);
+</script></html>

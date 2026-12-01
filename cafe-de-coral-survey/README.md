@@ -8,9 +8,13 @@ This website runs directly on GitHub Pages. It includes the bilingual 30-item qu
 
 ## How answers are handled
 
-Answers stay in the respondent's browser. Completing the questionnaire saves a local record; it does not automatically deliver answers to a researcher or database. The completion screen labels this clearly and offers JSON and CSV downloads.
+Submitting the completed questionnaire sends all 30 answers and the experiment assignment through FormSubmit to **jdiaoad@connect.ust.hk**. The email also includes the response ID, recruitment source, optional gender, timestamps, customer segment, JSON and CSV. Pretests are clearly marked in the email subject and data. The consent text describes this delivery route.
 
-Researchers can import downloaded JSON records in `researcher.html`, validate all 30 answers and assignments, remove identical duplicates, view eight group counts, and export a combined CSV. The organizer keeps its own records only on that browser. Pretests are separated from main responses. Keep original JSON files as backups.
+The completion screen confirms submission only after the email service acknowledges acceptance. Drafts and a complete backup remain in the respondent's browser. Failed sends remain available for retry. An accepted record is not resent on repeated clicks; ambiguous network failures can still produce duplicates, so deduplicate received mail by `response_id`. JSON/CSV downloads are optional backups.
+
+Existing responses saved under the old local-only version are not silently uploaded. Reopening the site on the original browser offers an explicit consent-and-send action. Other devices' records cannot be retrieved remotely.
+
+Researchers receive each response in the mailbox. They can also import downloaded JSON backups in `researcher.html`, validate all 30 answers and assignments, remove identical duplicates, view eight group counts, and export a combined CSV. This organizer processes files on that browser; it does not read the inbox automatically. Pretests are separated from main responses. Keep original files as backups.
 
 ## Questionnaire and experiment
 
@@ -28,17 +32,18 @@ Use Node.js 22.13 or later, then run:
 npm ci
 npm run pages:build
 npm run test:local
+npm run test:email
 npx tsc --noEmit
 ```
 
 The `pages-dist` directory contains the publishable website. The checked-in `index.html`, `researcher.html`, `assets/` and images in this directory are the published copy. Run `npm run pages:publish` to rebuild and copy the output when changing the source. GitHub Actions checks the independent frontend and the retained server implementation.
 
-The original server source, protected dashboard, API handlers and database migrations remain in this folder for a future hosted data-collection service. They are not required for the current GitHub Pages website. No hosting login, production secret or participant database is included in this repository.
+The original server source, protected dashboard, API handlers and database migrations remain in this folder for a future hosted data-collection service. They are not required for the current GitHub Pages website. Email delivery uses an activated FormSubmit recipient token in `lib/email-delivery.ts`; it is a public form identifier, not a secret. No mailbox password, API secret or participant database is included in this repository. Changing the recipient requires activating the new address and verifying a received pretest before publication.
 
 ## Links and files
 
 - `?preview=1`: inspect scenarios without saving a response.
-- `?mode=pretest`: save a separately marked pretest record on the device.
+- `?mode=pretest`: send a separately marked pretest response and keep a device backup.
 - `?site=S01` through `S04`: recruitment source codes for Central, Mong Kok, Kwun Tong and Sha Tin; these are not last-visited branches.
 - `questionnaire/`: Word/PDF questionnaire and matching CSV codebook.
 - `GITHUB_SETUP.md`: Chinese user guide.

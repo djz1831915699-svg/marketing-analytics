@@ -8,8 +8,9 @@ const IMPORT_KEY = PREFIX + "-researcher-imports";
 type LocalSession = Assignment & { gender: string };
 export type LocalRecord = {
   schemaVersion: 1;
-  source: "github-pages-local";
-  centralSubmission: false;
+  source: "github-pages-local" | "github-pages-email";
+  centralSubmission: boolean;
+  emailDelivery?: { status: "pending" | "accepted"; recipient: string; acceptedAt?: string };
   assignment: LocalSession;
   completedAt: string;
   durationSeconds: number;
@@ -36,7 +37,13 @@ export function validateLocalRecord(value: unknown): LocalRecord {
   if (!value || typeof value !== "object") throw new Error("不是有效的問卷答卷 / Invalid response file");
   const record = value as LocalRecord;
   const a = record.assignment;
-  if (record.schemaVersion !== 1 || record.source !== "github-pages-local" || record.centralSubmission !== false || !a || !/^local_[a-f0-9-]{36}$/.test(a.id) || !["live", "pretest"].includes(a.mode) || !Number.isInteger(a.group) || a.group < 1 || a.group > 8 || !Number.isInteger(a.meal) || a.meal < 0 || a.meal > 2 || !Object.hasOwn(STORES, a.store) || !a.createdAt || !Number.isFinite(Date.parse(a.createdAt)) || !a.receipt?.startsWith("LOCAL-") || !Number.isFinite(Date.parse(record.completedAt)) || !Number.isFinite(record.durationSeconds) || record.durationSeconds < 0 || validateAnswers(record.answers).errors.length) {
+  const channelValid = record.source === "github-pages-local"
+    ? record.centralSubmission === false && !record.emailDelivery
+    : record.source === "github-pages-email" && !!record.emailDelivery
+      && typeof record.emailDelivery.recipient === "string"
+      && ((record.emailDelivery.status === "pending" && record.centralSubmission === false)
+        || (record.emailDelivery.status === "accepted" && record.centralSubmission === true && !!record.emailDelivery.acceptedAt && Number.isFinite(Date.parse(record.emailDelivery.acceptedAt))));
+  if (record.schemaVersion !== 1 || !channelValid || !a || !/^local_[a-f0-9-]{36}$/.test(a.id) || !["live", "pretest"].includes(a.mode) || !Number.isInteger(a.group) || a.group < 1 || a.group > 8 || !Number.isInteger(a.meal) || a.meal < 0 || a.meal > 2 || !Object.hasOwn(STORES, a.store) || !a.createdAt || !Number.isFinite(Date.parse(a.createdAt)) || !a.receipt || !/^(LOCAL|CDC)-[A-Z0-9]{8}$/.test(a.receipt) || !Number.isFinite(Date.parse(record.completedAt)) || !Number.isFinite(record.durationSeconds) || record.durationSeconds < 0 || validateAnswers(record.answers).errors.length) {
     throw new Error("答卷格式或答案未通過檢查 / Response validation failed");
   }
   return record;
@@ -98,17 +105,23 @@ export function getLocalRecord(id: string): LocalRecord {
   if (!raw) throw new Error("找不到已保存的答卷 / Saved response unavailable");
   return validateLocalRecord(JSON.parse(raw));
 }
-export function recordsToCsv(records: LocalRecord[]) {
-  const meta = ["record_type", "central_submission", "id", "mode", "created_at", "completed_at", "duration_seconds", "duration_under_60_seconds", "recruitment_source", "gender", "experiment_group", "food_quality", "service_efficiency", "meal_options", "meal_image", "customer_segment", "receipt"];
+export function saveDeliveryRecord(record: LocalRecord) {
+  validateLocalRecord(record);
+  localStorage.setItem(RECORD_KEY(record.assignment.id), JSON.stringify(record));
+  localStorage.setItem(SESSION_KEY(record.assignment.mode), JSON.stringify(record.assignment));
+}
+export function recordsToCsv(records: LocalRecord[], includeDeliveryMetadata = true) {
+  const meta = ["record_type", "central_submission", "id", "mode", "created_at", "completed_at", "duration_seconds", "duration_under_60_seconds", "recruitment_source", "gender", "experiment_group", "food_quality", "service_efficiency", "meal_options", "meal_image", "customer_segment", "receipt", "email_delivery_status", "email_accepted_at"];
   const na = QUESTIONS.filter(q => q.section === "B");
   const header = [...meta, ...QUESTIONS.map(q => q.key), ...na.map(q => q.key + "_not_applicable")];
+  const keep = header.map((name, i) => includeDeliveryMetadata || !["central_submission", "email_delivery_status", "email_accepted_at"].includes(name) ? i : -1).filter(i => i >= 0);
   const quote = (value: unknown) => '"' + String(value ?? "").replaceAll('"', '""') + '"';
   const rows = records.map(value => {
     const record = validateLocalRecord(value), a = record.assignment;
-    return [a.mode === "pretest" ? "PRETEST_RESPONSE" : "LOCAL_RESPONSE", false, a.id, a.mode, a.createdAt, record.completedAt, record.durationSeconds, record.durationSeconds < 60, a.store, a.gender, a.group, ...GROUPS[a.group - 1], MEALS[a.meal].id, segment(record.answers), a.receipt,
-      ...QUESTIONS.map(q => record.answers[q.key] === "NA" ? "" : record.answers[q.key]), ...na.map(q => record.answers[q.key] === "NA" ? 1 : 0)].map(quote).join(",");
+    return [a.mode === "pretest" ? "PRETEST_RESPONSE" : record.source === "github-pages-email" ? "EMAIL_RESPONSE" : "LOCAL_RESPONSE", record.centralSubmission, a.id, a.mode, a.createdAt, record.completedAt, record.durationSeconds, record.durationSeconds < 60, a.store, a.gender, a.group, ...GROUPS[a.group - 1], MEALS[a.meal].id, segment(record.answers), a.receipt, record.emailDelivery?.status || "", record.emailDelivery?.acceptedAt || "",
+      ...QUESTIONS.map(q => record.answers[q.key] === "NA" ? "" : record.answers[q.key]), ...na.map(q => record.answers[q.key] === "NA" ? 1 : 0)].filter((_, i) => keep.includes(i)).map(quote).join(",");
   });
-  return "\ufeff" + [header.map(quote).join(","), ...rows].join("\r\n") + "\r\n";
+  return "\ufeff" + [header.filter((_, i) => keep.includes(i)).map(quote).join(","), ...rows].join("\r\n") + "\r\n";
 }
 export function downloadText(text: string, filename: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));

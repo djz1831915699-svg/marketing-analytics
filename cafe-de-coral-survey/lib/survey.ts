@@ -12,7 +12,7 @@ export const MEALS = [
  {id:"bbq",zh:"叉燒四寶飯套餐",en:"BBQ Pork Four-Treasure Rice Set",index:2,x:1288}
 ];
 export const STORES:Record<string,string> = {S01:"中環 Central",S02:"旺角 Mong Kok",S03:"觀塘 Kwun Tong",S04:"沙田 Sha Tin",OPEN:"公開連結 Open link"};
-export type Assignment = {id:string; group:number; meal:number; mode:string; store:string; submittedAt?:string|null; receipt?:string|null; createdAt?:string};
+export type Assignment = {id:string; group:number; meal:number; mode:string; store:string; submittedAt?:string|null; receipt?:string|null; createdAt?:string; emailAcceptedAt?:string|null};
 export const PAGES = [
  {section:"A",zh:"您的用餐習慣",en:"Your dining habits",ids:[1,2,3,4,5,6]},
  {section:"B",zh:"食物體驗",en:"Food experience",ids:[7,8,9,10]},
