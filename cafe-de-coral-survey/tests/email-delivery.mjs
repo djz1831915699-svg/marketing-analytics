@@ -84,6 +84,14 @@ assert.doesNotMatch(posted.answers_csv, /email_delivery_status|central_submissio
 assert.equal(nodes.length, 0);
 assert.equal(listeners.size, 0);
 
+// Retrying an unchanged response must not turn a fast response into a slow one.
+const originalCompletion = "2026-11-30T12:00:15.000Z";
+local.saveDeliveryRecord({ ...record, completedAt: originalCompletion, durationSeconds: 15,
+  assignment: { ...record.assignment, createdAt: "2026-11-30T12:00:00.000Z", submittedAt: originalCompletion } });
+assert.equal((await call(mail.emailRequest, "/api/responses", { mode: "pretest", answers })).status, 503);
+assert.equal(local.getLocalRecord(first.data.session.id).completedAt, originalCompletion);
+assert.equal(local.getLocalRecord(first.data.session.id).durationSeconds, 15);
+
 onSubmit = form => {
   attempts++; posted = payload(form);
   acknowledgement(form, { origin: "https://example.invalid" });

@@ -81,10 +81,12 @@ export async function emailRequest(input: RequestInfo | URL, init?: RequestInit)
     if (previous.emailDelivery?.status !== "accepted" && !inFlight.has(session.id) && body.answers !== undefined) {
       const checked = validateAnswers(body.answers);
       if (!checked.answers) return Response.json({ error: "請完成全部問題 / Please answer every question", errors: checked.errors }, { status: 400 });
-      const completedAt = new Date().toISOString();
-      saveDeliveryRecord({ ...previous, answers: checked.answers, completedAt,
-        durationSeconds: Math.max(0, Math.round((Date.parse(completedAt) - Date.parse(previous.assignment.createdAt!)) / 1000)),
-        assignment: { ...previous.assignment, submittedAt: completedAt } });
+      if (QUESTIONS.some(q => previous.answers[q.key] !== checked.answers![q.key])) {
+        const completedAt = new Date().toISOString();
+        saveDeliveryRecord({ ...previous, answers: checked.answers, completedAt,
+          durationSeconds: Math.max(0, Math.round((Date.parse(completedAt) - Date.parse(previous.assignment.createdAt!)) / 1000)),
+          assignment: { ...previous.assignment, submittedAt: completedAt } });
+      }
     }
     const record = await deliver(session.id);
     return Response.json({ receipt: record.assignment.receipt, submittedAt: record.completedAt,
