@@ -1,0 +1,9 @@
+﻿record_id,group_id,source_dataset,site_id,district,group_composition,session_date,session_minutes,participants_n,session_status,protocol_note,location_key,quality_issue_count,quality_flags,source_sheet_index,source_excel_row,data_origin
+B-S09-FG-00001,FG01,B,OFF,Admiralty,Current / frequent,2026-11-26,75,6,UNVERIFIED_SOURCE_STATUS,Neutral moderator; individual word tasks before group discussion,B-LC-OFF,0,NONE,9,2,USER_CONFIRMED_REAL
+B-S09-FG-00002,FG02,B,OFF,Admiralty,Occasional / competitor-preferring,2026-11-27,75,6,UNVERIFIED_SOURCE_STATUS,Neutral moderator; individual word tasks before group discussion,B-LC-OFF,0,NONE,9,3,USER_CONFIRMED_REAL
+B-S09-FG-00003,FG03,B,COMM,Mong Kok,Current / frequent,2026-11-26,75,6,UNVERIFIED_SOURCE_STATUS,Neutral moderator; individual word tasks before group discussion,B-LC-COMM,0,NONE,9,4,USER_CONFIRMED_REAL
+B-S09-FG-00004,FG04,B,COMM,Mong Kok,Occasional / competitor-preferring,2026-11-27,75,6,UNVERIFIED_SOURCE_STATUS,Neutral moderator; individual word tasks before group discussion,B-LC-COMM,0,NONE,9,5,USER_CONFIRMED_REAL
+B-S09-FG-00005,FG05,B,RES,Tsuen Wan,Current / frequent,2026-11-26,75,6,UNVERIFIED_SOURCE_STATUS,Neutral moderator; individual word tasks before group discussion,B-LC-RES,0,NONE,9,6,USER_CONFIRMED_REAL
+B-S09-FG-00006,FG06,B,RES,Tsuen Wan,Occasional / competitor-preferring,2026-11-27,75,6,UNVERIFIED_SOURCE_STATUS,Neutral moderator; individual word tasks before group discussion,B-LC-RES,0,NONE,9,7,USER_CONFIRMED_REAL
+B-S09-FG-00007,FG07,B,MIX,Sha Tin,Current / frequent,2026-11-26,75,6,UNVERIFIED_SOURCE_STATUS,Neutral moderator; individual word tasks before group discussion,B-LC-MIX,0,NONE,9,8,USER_CONFIRMED_REAL
+B-S09-FG-00008,FG08,B,MIX,Sha Tin,Occasional / competitor-preferring,2026-11-27,75,6,UNVERIFIED_SOURCE_STATUS,Neutral moderator; individual word tasks before group discussion,B-LC-MIX,0,NONE,9,9,USER_CONFIRMED_REAL

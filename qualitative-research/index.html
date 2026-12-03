@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Café de Coral project archive: store observations, focus-group recording, discussion guide and qualitative records.">
+  <meta name="theme-color" content="#173b37">
+  <title>Café de Coral · Qualitative Research</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/app.js" type="module"></script>
+  <script src="assets/reviews.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#observations">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">c<span>c</span></span><span>Café de Coral<small>QUALITATIVE RESEARCH</small></span></a>
+    <nav aria-label="Main navigation"><a href="#observations">Observations</a><a href="#online-reviews">Online reviews</a><a href="#focus-group">Focus group</a><a href="#files">Files</a></nav>
+  </header>
+  <main id="top">
+    <section class="intro wrap">
+      <p class="eyebrow">MARK5310 · RESEARCH MATERIALS</p>
+      <h1>A closer look at<br>the dining experience.</h1>
+      <p class="intro-copy">Store observations, conversations and fieldwork materials from our Café de Coral project, in one place.</p>
+      <p class="updated">Updated 3 December 2026</p>
+    </section>
+
+    <section id="observations" class="wrap section observations">
+      <div class="section-heading"><div><p class="eyebrow">IN THE STORE</p><h2>Observation data</h2></div><a class="text-link" id="observation-download" href="downloads/source-observation-windows.csv" download>Download current dataset (CSV)</a></div>
+      <p class="source-note">Uploaded observation records · Original values and quality flags retained.</p>
+      <div class="filters">
+        <label>Record type<select id="record-type" aria-label="Record type"><option value="windows">Observation windows</option><option value="journeys">Customer journeys</option></select></label>
+        <label>Location<select id="site-filter" aria-label="Location"><option value="">All locations</option></select></label>
+        <label>Meal period<select id="meal-filter" aria-label="Meal period"><option value="">Lunch &amp; dinner</option><option value="Lunch">Lunch</option><option value="Dinner">Dinner</option></select></label>
+        <label id="venue-label">Venue<select id="venue-filter" aria-label="Venue"><option value="">All venue types</option></select></label>
+        <button class="plain-button" type="button" id="reset-observations">Reset filters</button>
+      </div>
+      <div id="observation-status" class="status" role="status" aria-live="polite">Loading observation records…</div>
+      <div class="metric-grid" id="metrics" aria-label="Observation summary"></div>
+      <div class="chart-grid">
+        <article class="panel"><div class="panel-heading"><h3>Time spent waiting</h3><p id="chart-subtitle">Average per observation window · minutes</p></div><div class="legend"><span><i class="queue-key"></i>Ordering queue</span><span><i class="pickup-key"></i>Order to pickup</span></div><div id="site-chart" class="bar-chart" role="img" aria-label="Average queue and pickup time by location"></div></article>
+        <article class="panel"><div class="panel-heading"><h3>Across the day</h3><p>Ordering queue + order to pickup · minutes</p></div><div id="time-chart" class="time-chart" role="img" aria-label="Average total waiting time by time block"></div><p class="chart-footnote">Descriptive averages for the selected records.</p></article>
+      </div>
+      <div class="panel data-panel">
+        <div class="table-heading"><h3 id="table-title">Observation windows</h3><span id="table-count"></span></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Observation records"><table id="observation-table"><thead></thead><tbody></tbody></table></div>
+        <div class="pagination"><span id="observation-page" aria-live="polite"></span><div><button type="button" id="observation-prev" class="small-button">Previous</button><button type="button" id="observation-next" class="small-button">Next</button></div></div>
+      </div>
+      <details class="method-note"><summary>About these data</summary><div id="method-content"></div><a href="downloads/source-notes.txt" download>Source notes (TXT)</a></details>
+    </section>
+
+    <section id="online-reviews" class="section review-section">
+      <div class="wrap">
+        <div class="section-heading"><div><p class="eyebrow">FROM COMMENTS TO INSIGHT</p><h2>Online review analysis</h2></div><a href="downloads/source-review-summaries.csv" class="text-link" download>Download review records (CSV)</a></div>
+        <p class="subtle">Select a review to see how its text connects to a code, a research dimension and a marketing question.</p>
+        <div class="filters review-filters"><label>Show records<select id="review-scope" aria-label="Review source records"><option value="linked">With original-page links</option><option value="all">All uploaded review records</option></select></label><label>Tone<select id="review-tone" aria-label="Review tone"><option value="">All tones</option><option value="positive">Positive</option><option value="negative">Negative</option><option value="mixed">Mixed</option><option value="neutral">Neutral</option></select></label><label>Search<input id="review-search" aria-label="Review search" type="search" placeholder="Search a meal, theme or keyword"></label></div>
+        <div class="review-layout"><aside class="review-dimensions"><h3>Three research dimensions</h3><p>Filter by the original theme codes.</p><div id="review-dimensions"></div><button class="plain-button" type="button" id="review-reset">Show all dimensions</button><p class="review-context" id="review-context"></p></aside>
+          <article class="review-reader panel"><div class="review-reader-top"><span id="review-position" role="status" aria-live="polite">Loading review records…</span><button type="button" id="review-autoplay" class="small-button" aria-pressed="false">Play examples</button></div><label class="review-select-label" for="review-select">Choose a review</label><select id="review-select" aria-label="Choose a review"></select><div id="review-example" aria-live="polite"></div><div class="pagination"><span id="review-selection"></span><div><button type="button" id="review-prev" class="small-button">Previous review</button><button type="button" id="review-next" class="small-button">Next review</button></div></div></article>
+        </div>
+        <details class="method-note"><summary>How the conversion works</summary><p>Review summaries and their existing primary, secondary and tone codes are read from the uploaded workbook. The display groups Food quality under <strong>Food quality</strong>; Service speed, Waiting time and Digital ordering under <strong>Service efficiency</strong>; and Menu fit under <strong>Menu</strong>. Price, convenience and environment remain context rather than being forced into these dimensions.</p><p>A record can connect to more than one dimension. Counts are numbers of review records, not unique customers or population estimates. The final step proposes a question for management to investigate; it is not an estimated improvement effect. Review text is paraphrased, with original-page links shown where the source supplied them. Source metadata and quality flags remain accessible.</p></details>
+      </div>
+    </section>
+
+    <section id="focus-group" class="section soft-section">
+      <div class="wrap">
+        <div class="section-heading"><div><p class="eyebrow">AT THE TABLE</p><h2>Focus group &amp; fieldwork</h2></div></div>
+        <div class="recording-grid">
+          <article class="audio-card"><span class="eyebrow">AUDIO · 11 MIN 27 SEC</span><h3>Focus group recording</h3><p>Listen online or save the uploaded audio file.</p><audio controls preload="metadata" aria-label="Focus group audio recording"><source src="media/focus-group-recording.m4a" type="audio/mp4">Your browser cannot play this audio. Please use the download link.</audio><a class="text-link" href="media/focus-group-recording.m4a" download>Download audio (M4A · 11.3 MB)</a></article>
+          <div class="recording-side"><div><h3>Discussion guide</h3><p>Five speaking roles. Seven sections, from choosing a restaurant to reasons to return.</p><a class="text-link" href="#discussion-guide">Read the full guide</a></div><div class="video-note"><strong>Video</strong><span>Not added yet.</span></div></div>
+        </div>
+        <div class="photo-heading"><h3>Fieldwork photos</h3><span>4 uploaded photographs · select to view</span></div>
+        <div class="photo-grid">
+          <button type="button" class="photo" data-photo="1" aria-label="Open fieldwork photo 1"><img src="media/fieldwork-1.webp" alt="Group seated together at a restaurant table" loading="lazy"><span>At the table</span></button>
+          <button type="button" class="photo" data-photo="2" aria-label="Open fieldwork photo 2"><img src="media/fieldwork-2.webp" alt="Team member interacting with a staff member near a restaurant counter" loading="lazy"><span>Staff interaction</span></button>
+          <button type="button" class="photo" data-photo="3" aria-label="Open fieldwork photo 3"><img src="media/fieldwork-3.webp" alt="Team member standing by the Café de Coral pickup counter" loading="lazy"><span>Pickup counter</span></button>
+          <button type="button" class="photo" data-photo="4" aria-label="Open fieldwork photo 4"><img src="media/fieldwork-4.webp" alt="Team member holding a tray with drinks near the counter" loading="lazy"><span>Meal collection</span></button>
+        </div>
+        <details id="discussion-guide" class="content-fold"><summary><span><strong>Discussion guide</strong><small>Read the full written script</small></span><span class="fold-symbol" aria-hidden="true">+</span></summary><div class="fold-body"><p class="subtle">Written discussion guide, provided separately from the audio. An audio-aligned transcript has not been supplied.</p><div class="inline-downloads"><a href="downloads/discussion-guide.docx" download>Word</a><a href="downloads/discussion-guide.pdf" download>PDF</a><a href="downloads/discussion-guide.txt" download>Plain text</a></div><div id="guide-content"><p>Loading discussion guide…</p></div></div></details>
+        <details id="conversation-data" class="content-fold"><summary><span><strong>Conversation &amp; review records</strong><small>Coded responses, word associations, ladder chains and review summaries</small></span><span class="fold-symbol" aria-hidden="true">+</span></summary><div class="fold-body">
+          <p class="subtle">Workbook summaries retain their original status fields. Response and review text is paraphrased; ladder chains are analyst illustrations.</p>
+          <div class="filters conversation-filters"><label>Collection<select id="conversation-type" aria-label="Collection"><option value="coded-responses">Coded responses</option><option value="word-associations">Word associations</option><option value="ladder-chains">Ladder chains</option><option value="review-summaries">Online review summaries</option></select></label><label>Search<input id="conversation-search" aria-label="Conversation search" type="search" placeholder="Search theme, text or record ID"></label></div>
+          <p id="conversation-status" role="status" aria-live="polite"></p><div id="conversation-list" class="conversation-list"></div><div class="pagination"><a id="conversation-download" href="downloads/source-coded-responses.csv" download>Download collection (CSV)</a><div><button type="button" id="conversation-prev" class="small-button">Previous</button><button type="button" id="conversation-next" class="small-button">Next</button></div></div>
+          <details class="method-note"><summary>Workbook session inventory</summary><p>These are session records from the supplied workbook. Original verification statuses are shown. The uploaded audio is a separate item.</p><div class="table-scroll"><table id="session-table"><thead><tr><th>Group</th><th>Area</th><th>Date</th><th>Composition</th><th>Source status</th></tr></thead><tbody></tbody></table></div></details>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="files" class="wrap section files-section"><div class="section-heading"><div><p class="eyebrow">TAKE A COPY</p><h2>Project files</h2></div></div>
+      <div class="file-grid">
+        <article class="file-card"><span class="file-type">STORE OBSERVATIONS</span><h3>160 windows<br>1,379 customer journeys</h3><p>The observation tables from your uploaded workbook, with original record IDs and quality flags.</p><a class="button" href="downloads/store-observation-records.zip" download>Download observations (ZIP)</a></article>
+        <article class="file-card"><span class="file-type">COMPLETE PROJECT DATA</span><h3>All uploaded<br>research tables</h3><p>All 25 workbook sheets, including observations, conversations, reviews, survey and experiment records.</p><a class="button secondary" href="downloads/complete-project-data.zip" download>Download all tables (ZIP)</a><div class="extra-downloads"><a href="downloads/research-workbook.xlsx" download>Original Excel workbook</a><a href="downloads/source-qualitative-data.zip" download>Qualitative tables only</a></div></article>
+        <article class="file-card"><span class="file-type">DISCUSSION GUIDE</span><h3>The complete<br>written script</h3><p>All five roles and seven sections, in the original document formats.</p><div class="inline-downloads"><a href="downloads/discussion-guide.docx" download>Word</a><a href="downloads/discussion-guide.pdf" download>PDF</a><a href="downloads/discussion-guide.txt" download>Text</a></div></article>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>Café de Coral · MARK5310 research materials</span><a href="downloads/source-notes.txt" download>Data notes</a></footer>
+  <dialog id="photo-dialog" aria-label="Fieldwork photo viewer"><button type="button" id="close-photo" class="small-button">Close photo</button><img id="large-photo" alt=""><a id="photo-download" download>Download photograph</a></dialog>
+</body>
+</html>

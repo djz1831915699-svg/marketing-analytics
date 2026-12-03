@@ -1,0 +1,15 @@
+CAFÉ DE CORAL — SUPPLIED QUALITATIVE RECORDS
+
+Source: Cafe_de_Coral_Merged_Cleaned.xlsx supplied by the project team.
+This export preserves original record values, identifiers and quality flags. Collection has not been independently verified. The source workbook labels its origin USER_CONFIRMED_REAL; this is a source declaration, not independent authentication.
+
+Observation locations in dataset B are catchment areas: OFF = Admiralty, COMM = Mong Kok, RES = Tsuen Wan, MIX = Sha Tin. Specific branch addresses were not supplied. Source venue_type labels, including hypothetical-location wording, are retained in downloads. Do not equate these records with the four named branches in dataset A.
+
+Window averages and individual-journey means are separate measures. Some differ; WINDOW_AVERAGE_DIFFERS flags are retained. Do not replace one measure with the other. Total experience can include stages beyond queue and pickup.
+
+The source quality-check cutoff was 2026-11-30. DATE_AFTER_AS_OF and other original flags have not been recalculated against the website date. Missing values remain blank. No record is silently excluded.
+
+Focus-group response summaries and online-review summaries are paraphrases, not verbatim transcripts. Ladder chains are illustrative analyst interpretations, not participant quotations. The session inventory is a workbook inventory; it does not independently confirm sessions or attendance. Session/source status fields are retained.
+
+The uploaded audio and the written discussion guide are presented separately from the workbook records. The guide is not an audio-aligned transcript. The original guide files are provided unchanged. No additional research participants or findings are inferred from the recording.
+
