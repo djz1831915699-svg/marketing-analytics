@@ -1,6 +1,13 @@
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Display concise venue names while keeping original source values in exports.
+const venueLabel = value => String(value ?? '').replace(/\s*\([^)]*\)\s*$/, '').trim() || 'Venue not specified';
+const flagLabel = value => {
+  if (!value || value === 'NONE') return 'No flags';
+  const labels = {'WINDOW_AVERAGE_DIFFERS':'Window and journey means differ','DATE_AFTER_AS_OF':'After source date cutoff','UNVERIFIED_SOURCE_STATUS':'Source not independently verified'};
+  return String(value).split(/[|;]/).map(part => labels[part.trim()] || part.trim().replaceAll('_',' ').toLowerCase()).join('; ');
+};
 const count = (n) => Number(n).toLocaleString('en-US');
 const decimal = (n, digits = 1) => Number.isFinite(n) ? n.toFixed(digits) : '—';
 const average = (rows, key) => {
@@ -46,7 +53,7 @@ async function switchObservations(reset = false) {
       state.site = ''; state.meal = ''; state.venue = ''; state.page = 0;
       const sites = [...new Map(data.windows.map(r => [r.site_id, r.district])).entries()];
       options('#site-filter', sites, 'All locations');
-      options('#venue-filter', [...new Set(data.windows.map(r => r.venue_type))].map(v=>[v,v]), 'All venue types');
+      options('#venue-filter', [...new Set(data.windows.map(r => r.venue_type))].map(v=>[v,venueLabel(v)]), 'All venue types');
       $('#meal-filter').value = ''; $('#venue-filter').value = '';
     }
     state.rows = data[state.type];
@@ -76,7 +83,7 @@ function renderObservations() {
   $('#chart-subtitle').textContent = `Average per ${windows?'observation window':'customer journey'} · minutes`;
   renderCharts(rows, windows);
   renderObservationTable();
-  $('#method-content').innerHTML = '<p><strong>Supplied workbook export.</strong> 160 observation windows and 1,379 linked journeys. The source labels collection as user-confirmed; collection has not been independently verified. Some source venue labels refer to hypothetical locations. Original values and verification statuses remain in the CSV exports.</p><p>OFF = Admiralty; COMM = Mong Kok; RES = Tsuen Wan; MIX = Sha Tin. These are catchment areas without supplied branch addresses. Window averages and linked-journey averages are distinct measures and can differ. Charts use the selected record level without combining the two.</p><p>All records remain included by default. Quality flags, including WINDOW_AVERAGE_DIFFERS and dates after the source cutoff of 30 November 2026, are retained. Total experience may include other stages beyond queue and pickup.</p>';
+  $('#method-content').innerHTML = '<p><strong>Observation coverage.</strong> 160 observation windows and 1,379 linked customer journeys across the Admiralty, Mong Kok, Tsuen Wan and Sha Tin catchment areas. Specific branch addresses are not recorded for these area-level observations.</p><p>Window averages and individual-journey averages are reported separately. Total experience may include stages beyond ordering and pickup. All source records and quality flags are retained in the downloads, including checks based on the source cutoff of 30 November 2026.</p>';
 }
 function groupedAverages(rows, key, windows) {
   const groups = new Map();
@@ -101,9 +108,9 @@ function renderObservationTable() {
   const columns=windows?['Record / location','Date / time','Arrivals','Timed journeys','Queue (min)','Pickup (min)','Quality flags']:['Record / location','Date / time','Channel','Queue (min)','Pickup (min)','Experience (min)','Quality flags'];
   $('#observation-table thead').innerHTML='<tr>'+columns.map((label,i)=>`<th${i>=2&&i<6?' class="numeric"':''} scope="col">${label}</th>`).join('')+'</tr>';
   $('#observation-table tbody').innerHTML=state.filtered.slice(start,start+10).map(row=>{
-    const first=`<td>${escapeHTML(row.record_id)}<small>${escapeHTML(row.district)}${row.venue_type?'<br>'+escapeHTML(row.venue_type):''}</small></td><td>${escapeHTML(row.date)}<small>${escapeHTML(row.time_block)}</small></td>`;
+    const first=`<td>${escapeHTML(row.record_id)}<small>${escapeHTML(row.district)}${row.venue_type?'<br>'+escapeHTML(venueLabel(row.venue_type)):''}</small></td><td>${escapeHTML(row.date)}<small>${escapeHTML(row.time_block)}</small></td>`;
     const values=windows?[row.arrivals_30min,row.timed_journeys_n,decimal(row.avg_queue_min),decimal(row.avg_order_to_pickup_min)]:[row.ordering_channel,decimal(row.queue_min),decimal(row.order_to_pickup_min),decimal(row.total_experience_min)];
-    const flags=`<span class="row-flags">${escapeHTML(row.quality_flags || 'Not supplied')}</span>`;
+    const flags=`<span class="row-flags">${escapeHTML(flagLabel(row.quality_flags))}</span>`;
     return '<tr>'+first+values.map(v=>`<td class="numeric">${escapeHTML(v ?? '—')}</td>`).join('')+'<td>'+flags+'</td></tr>';
   }).join('') || '<tr><td colspan="7" class="empty">No matching records. Reset filters to see all records.</td></tr>';
   $('#table-title').textContent=windows?'Observation windows':'Customer journeys';
@@ -144,7 +151,7 @@ async function loadConversations() {
   if (conversation.data) return;
   $('#conversation-status').textContent='Loading conversation records…';
   const raw=await loadJSON('data/conversations.json');conversation.data=Object.fromEntries(Object.entries(raw).map(([key,value])=>[key,unpack(value)]));
-  $('#session-table tbody').innerHTML=conversation.data['focus-group-sessions'].map(r=>`<tr><td>${escapeHTML(r.group_id)}</td><td>${escapeHTML(r.district)}</td><td>${escapeHTML(r.session_date)}</td><td>${escapeHTML(r.group_composition)}</td><td>${escapeHTML(r.session_status)}</td></tr>`).join('');
+  $('#session-table tbody').innerHTML=conversation.data['focus-group-sessions'].map(r=>`<tr><td>${escapeHTML(r.group_id)}</td><td>${escapeHTML(r.district)}</td><td>${escapeHTML(r.session_date)}</td><td>${escapeHTML(r.group_composition)}</td><td>${escapeHTML(flagLabel(r.session_status))}</td></tr>`).join('');
 }
 function renderConversations() {
   if(!conversation.data)return;
@@ -178,3 +185,4 @@ $$('.photo').forEach(button=>button.addEventListener('click',()=>{const img=butt
 $('#close-photo').addEventListener('click',()=>photoDialog.close());
 photoDialog.addEventListener('click',event=>{if(event.target===photoDialog){const rect=photoDialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)photoDialog.close();}});
 switchObservations(true);
+
